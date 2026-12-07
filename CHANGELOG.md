@@ -9,3 +9,23 @@ happy-dom projects get a setup file (browser-animation): a cancelled animation's
 ## 0.2.0
 
 style-web-library's Sass helpers (`style-helper`) are on the Sass load path, so `@use "style-helper"` works in every library, test and site.
+
+## 0.1.4
+
+- American English; engines follows the Node.js LTS (#7)
+
+## 0.1.3
+
+- Process @sharadox packages with Vitest (0.1.3) (#5)
+
+## 0.1.2
+
+- Only the package's own imports resolve to source (0.1.2) (#3)
+
+## 0.1.1
+
+- Self-imports resolve to the source in Vite and Node (#1)
+
+## 0.1.0
+
+- Start vitest-configuration-web-library (0.1.0)
