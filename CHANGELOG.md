@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/vitest-configuration-web-library`, newest first.
 
+## 0.2.2
+
+License hub layout (LICENSE.md, texts in source/license), AGENTS.md, flat workspace paths, verb-named scripts and changelog entries for every version; no change to the code.
+
 ## 0.2.1
 
 happy-dom projects get a setup file (browser-animation): a cancelled animation's finished promise rejects as handled, as in browsers, so motion 14 (which animates natively) doesn't fail tests with unhandled rejections.
