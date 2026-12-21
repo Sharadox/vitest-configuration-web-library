@@ -7,6 +7,7 @@
 - Tests: source/**/?(*-)unit-test.{ts,tsx}; benchmarks: ?(*-)benchmark-test; test-fixture/ skipped.
 - Coverage: v8, thresholds 100 for statements/branches/functions/lines; run `vitest run --coverage`.
 - Peer deps: vitest, @vitest/coverage-v8 (and happy-dom for browser tests).
+- Workers: every configuration sets test.maxWorkers = floor((available GB - 4) / 1.5), min 1, max half the cores (available = /proc/meminfo MemAvailable on Linux, else os.freemem()); VITEST_MAX_WORKERS or --maxWorkers overrides. /worker-count: testWorkers({ environment?, availableBytes?, cores? }) → { maxWorkers? }, countWorkers({ availableBytes?, cores? }) → number, readAvailableMemory({ platform?, readMemoryInformation?, freeMemory? }) → bytes
 - /package-name: readPackageName(root): the package.json name of a project folder
 - License: Sharadox Open Source License 0.3.0
 - Sass load path also includes node_modules/@sharadox/style-web-library/distribution (`@use "style-helper"`)
