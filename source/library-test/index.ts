@@ -4,6 +4,7 @@ import type { ViteUserConfig } from "vitest/config";
 import { FULL_COVERAGE, NOT_MEASURED } from "@sharadox/vitest-configuration-web-library/coverage";
 import { readPackageName } from "@sharadox/vitest-configuration-web-library/package-name";
 import type { TestOptions } from "@sharadox/vitest-configuration-web-library/library-test/type";
+import { testWorkers } from "@sharadox/vitest-configuration-web-library/worker-count";
 
 /** Where style-web-library's Sass helpers are, from the project's root. */
 const STYLE_HELPER_PATH = "node_modules/@sharadox/style-web-library/distribution/";
@@ -18,7 +19,8 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 /**
  * Builds the Vitest configuration of a project whose code lives in `folder` (`source` for libraries, `src` for
  * Next.js applications): imports of the package by its own name resolve to that folder, `?(*-)unit-test.ts(x)` and
- * `?(*-)benchmark-test.ts(x)` files are tests, fixtures are skipped, and coverage must reach the thresholds.
+ * `?(*-)benchmark-test.ts(x)` files are tests, fixtures are skipped, coverage must reach the thresholds, and the
+ * workers are sized to the memory available when the run starts (`testWorkers`).
  */
 export function defineProjectTest(
   folder: string,
@@ -34,6 +36,8 @@ export function defineProjectTest(
     css: { preprocessorOptions: { scss: { loadPaths: [code, fileURLToPath(new URL(STYLE_HELPER_PATH, root))] } } },
     test: {
       environment,
+      // Several agents' runs share one machine: each takes only the workers the memory left allows.
+      ...testWorkers(),
       ...(environment === "happy-dom" ? { setupFiles: [BROWSER_ANIMATION] } : {}),
       ...(withReact ? { css: { modules: { classNameStrategy: "non-scoped" as const } } } : {}),
       include: [`${folder}/**/?(*-)unit-test.{ts,tsx}`],
