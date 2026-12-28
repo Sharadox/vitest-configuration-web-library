@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/vitest-configuration-web-library`, newest first.
 
+## 0.3.0
+
+Test workers follow the machine: every configuration sets `maxWorkers` from the memory available when the run starts (floor((GB - 4) / 1.5), at least 1, at most half the cores; `/proc/meminfo` on Linux, else `os.freemem()`), so parallel runs no longer exhaust memory. `VITEST_MAX_WORKERS` or `--maxWorkers` still decides when given. New `worker-count` module: `testWorkers`, `countWorkers`, `readAvailableMemory`.
+
 ## 0.2.2
 
 License hub layout (LICENSE.md, texts in source/license), AGENTS.md, flat workspace paths, verb-named scripts and changelog entries for every version; no change to the code.

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { defineLibraryTest } from "@sharadox/vitest-configuration-web-library/library-test";
 
 const root = new URL("./test-fixture/project/", import.meta.url);
@@ -55,5 +55,14 @@ describe("defineLibraryTest", () => {
         },
       },
     });
+  });
+
+  test("sizes its workers to the memory available, unless VITEST_MAX_WORKERS says how many", () => {
+    vi.stubEnv("VITEST_MAX_WORKERS", "");
+    const workers = defineLibraryTest({ root }).test!.maxWorkers;
+    expect(workers).toBeGreaterThanOrEqual(1);
+    vi.stubEnv("VITEST_MAX_WORKERS", "3");
+    expect(defineLibraryTest({ root }).test).not.toHaveProperty("maxWorkers");
+    vi.unstubAllEnvs();
   });
 });
