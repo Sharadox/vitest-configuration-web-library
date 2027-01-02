@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/vitest-configuration-web-library`, newest first.
 
+## 0.4.0
+
+presentationalPaths: presentational pieces held to a lower coverage threshold (80% by default, presentationalCoverage) while the logic stays at 100%; PRESENTATIONAL_COVERAGE. A shorter agent guide.
+
 ## 0.3.0
 
 Test workers follow the machine: every configuration sets `maxWorkers` from the memory available when the run starts (floor((GB - 4) / 1.5), at least 1, at most half the cores; `/proc/meminfo` on Linux, else `os.freemem()`), so parallel runs no longer exhaust memory. `VITEST_MAX_WORKERS` or `--maxWorkers` still decides when given. New `worker-count` module: `testWorkers`, `countWorkers`, `readAvailableMemory`.

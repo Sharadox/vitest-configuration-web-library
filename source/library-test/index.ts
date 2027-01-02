@@ -1,7 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import type { ViteUserConfig } from "vitest/config";
-import { FULL_COVERAGE, NOT_MEASURED } from "@sharadox/vitest-configuration-web-library/coverage";
+import {
+  FULL_COVERAGE,
+  NOT_MEASURED,
+  PRESENTATIONAL_COVERAGE,
+} from "@sharadox/vitest-configuration-web-library/coverage";
 import { readPackageName } from "@sharadox/vitest-configuration-web-library/package-name";
 import type { TestOptions } from "@sharadox/vitest-configuration-web-library/library-test/type";
 import { testWorkers } from "@sharadox/vitest-configuration-web-library/worker-count";
@@ -16,16 +20,33 @@ const BROWSER_ANIMATION = fileURLToPath(
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
+/** One glob matching any of the given ones. */
+const anyOf = (globs: readonly string[]) => (globs.length === 1 ? globs[0]! : `{${globs.join(",")}}`);
+
+/**
+ * The coverage thresholds: 100% by default (or `coverage`) for every file; with presentational paths, those are held
+ * to `presentationalCoverage` and every other file to `coverage`, each by its own glob (Vitest's global threshold
+ * would count the presentational files too).
+ */
+function thresholdsOf({ coverage, presentationalPaths = [], presentationalCoverage }: TestOptions) {
+  const logic = { ...FULL_COVERAGE, ...coverage };
+  if (presentationalPaths.length === 0) return logic;
+  const presentational = anyOf(presentationalPaths);
+  return {
+    [`!${presentational}`]: logic,
+    [presentational]: { ...PRESENTATIONAL_COVERAGE, ...presentationalCoverage },
+  };
+}
+
 /**
  * Builds the Vitest configuration of a project whose code lives in `folder` (`source` for libraries, `src` for
  * Next.js applications): imports of the package by its own name resolve to that folder, `?(*-)unit-test.ts(x)` and
- * `?(*-)benchmark-test.ts(x)` files are tests, fixtures are skipped, coverage must reach the thresholds, and the
- * workers are sized to the memory available when the run starts (`testWorkers`).
+ * `?(*-)benchmark-test.ts(x)` files are tests, fixtures are skipped, coverage must reach the thresholds (100% for logic;
+ * `presentationalPaths` held to less), and the workers are sized to the memory available when the run starts
+ * (`testWorkers`).
  */
-export function defineProjectTest(
-  folder: string,
-  { root, environment = "node", react: withReact = false, coverage }: TestOptions,
-): ViteUserConfig {
+export function defineProjectTest(folder: string, options: TestOptions): ViteUserConfig {
+  const { root, environment = "node", react: withReact = false } = options;
   const name = readPackageName(root);
   const code = fileURLToPath(new URL(`${folder}/`, root));
   return {
@@ -50,7 +71,7 @@ export function defineProjectTest(
         provider: "v8",
         include: [`${folder}/**/*.{ts,tsx}`],
         exclude: [...NOT_MEASURED],
-        thresholds: { ...FULL_COVERAGE, ...coverage },
+        thresholds: thresholdsOf(options),
       },
     },
   };

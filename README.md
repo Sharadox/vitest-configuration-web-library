@@ -5,7 +5,7 @@ Shared [Vitest](https://vitest.dev) configurations for Sharadox libraries and Ne
 - **Self-imports:** imports of the package by its own name (`@scope/name/thing`) resolve to the TypeScript source in tests.
 - **Test files:** `?(*-)unit-test.ts(x)` are tests and `?(*-)benchmark-test.ts(x)` are benchmarks; `test-fixture/` folders are skipped.
 - **React (optional):** JSX through `@vitejs/plugin-react`, readable CSS-module class names, and Sass imports from the code folder.
-- **Coverage:** V8 coverage with **100%** statements, branches, functions and lines required (lower one measure only if you must).
+- **Coverage:** V8 coverage with **100%** statements, branches, functions and lines required for logic; presentational pieces you list (`presentationalPaths`) are held to 80% instead.
 
 ## Install
 
@@ -40,15 +40,15 @@ Run with `vitest run --coverage` so the thresholds are enforced.
 
 ## API
 
-| Import                | Export                                                     | Description                                                                                                      |
-| --------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `…/library-test`      | `defineLibraryTest(options)`                               | Library configuration, code in `source/`                                                                         |
-| `…/library-test`      | `defineProjectTest(folder, options)`                       | The same for any code folder                                                                                     |
-| `…/application-test`  | `defineApplicationTest(options)`                           | Next.js application: code in `src/`, `happy-dom` and React by default, `src/app/**` left to end-to-end tests     |
-| `…/package-name`      | `readPackageName(root)`                                    | The `name` in `<root>/package.json`                                                                              |
-| `…/coverage`          | `FULL_COVERAGE`, `NOT_MEASURED`                            | The thresholds, and the files never measured (tests, `type.ts`, fixtures, `entry/`)                              |
-| `…/browser-animation` | (a setup file)                                             | A cancelled animation's `finished` rejection is handled, as in browsers (motion cancels animations all the time) |
-| `…/worker-count`      | `testWorkers()`, `countWorkers()`, `readAvailableMemory()` | Test workers sized to the memory available when the run starts (below)                                           |
+| Import                | Export                                                     | Description                                                                                                        |
+| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `…/library-test`      | `defineLibraryTest(options)`                               | Library configuration, code in `source/`                                                                           |
+| `…/library-test`      | `defineProjectTest(folder, options)`                       | The same for any code folder                                                                                       |
+| `…/application-test`  | `defineApplicationTest(options)`                           | Next.js application: code in `src/`, `happy-dom` and React by default, `src/app/**` left to end-to-end tests       |
+| `…/package-name`      | `readPackageName(root)`                                    | The `name` in `<root>/package.json`                                                                                |
+| `…/coverage`          | `FULL_COVERAGE`, `PRESENTATIONAL_COVERAGE`, `NOT_MEASURED` | The thresholds (logic, presentational pieces), and the files never measured (tests, `type.ts`, fixtures, `entry/`) |
+| `…/browser-animation` | (a setup file)                                             | A cancelled animation's `finished` rejection is handled, as in browsers (motion cancels animations all the time)   |
+| `…/worker-count`      | `testWorkers()`, `countWorkers()`, `readAvailableMemory()` | Test workers sized to the memory available when the run starts (below)                                             |
 
 `options`:
 
@@ -56,6 +56,19 @@ Run with `vitest run --coverage` so the thresholds are enforced.
 - `environment`: `"node"` or `"happy-dom"` (which also gets the `browser-animation` setup file).
 - `react`: boolean.
 - `coverage`: per-measure thresholds that override 100.
+- `presentationalPaths`: globs, from the project folder, of presentational pieces (components that only draw what they are given; their looks are checked by screenshot tests and review). They are held to `presentationalCoverage` (80 on every measure by default) and every other measured file, the logic, to `coverage`. Never list logic here.
+
+```ts
+// vitest.config.ts
+export default defineLibraryTest({
+  root: new URL("./", import.meta.url),
+  environment: "happy-dom",
+  react: true,
+  presentationalPaths: ["source/icon/**", "source/badge/index.tsx"],
+});
+```
+
+Vitest's global threshold counts every file, so with presentational paths the configuration sets two glob thresholds instead: `!{…}` (the logic) and `{…}` (the presentational pieces).
 
 Only the package's own name resolves to its source; dependencies keep their published builds. Other `@sharadox` packages are processed by Vitest (not loaded by Node directly), because they use bundler-style imports such as `next/link`.
 

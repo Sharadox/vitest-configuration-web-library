@@ -34,6 +34,38 @@ describe("defineLibraryTest", () => {
     });
   });
 
+  test("holds presentational paths to a lower threshold and everything else (the logic) to 100%", () => {
+    const paths = ["source/button/**", "source/card/index.tsx"];
+    expect(defineLibraryTest({ root, presentationalPaths: paths }).test!.coverage!).toMatchObject({
+      thresholds: {
+        "!{source/button/**,source/card/index.tsx}": { statements: 100, branches: 100, functions: 100, lines: 100 },
+        "{source/button/**,source/card/index.tsx}": { statements: 80, branches: 80, functions: 80, lines: 80 },
+      },
+    });
+    // No global threshold: Vitest counts every file in it, the presentational ones too.
+    expect(defineLibraryTest({ root, presentationalPaths: paths }).test!.coverage!.thresholds).not.toHaveProperty(
+      "statements",
+    );
+    expect(
+      defineLibraryTest({
+        root,
+        coverage: { branches: 95 },
+        presentationalPaths: ["source/icon/**"],
+        presentationalCoverage: { lines: 50 },
+      }).test!.coverage!.thresholds,
+    ).toEqual({
+      "!source/icon/**": { statements: 100, branches: 95, functions: 100, lines: 100 },
+      "source/icon/**": { statements: 80, branches: 80, functions: 80, lines: 50 },
+    });
+    // No presentational paths: 100% for everything, as before.
+    expect(defineLibraryTest({ root, presentationalPaths: [] }).test!.coverage!.thresholds).toEqual({
+      statements: 100,
+      branches: 100,
+      functions: 100,
+      lines: 100,
+    });
+  });
+
   test("gives browser-like tests the animation setup (cancelled animations handled, as in browsers)", () => {
     const [setup] = defineLibraryTest({ root, environment: "happy-dom" }).test!.setupFiles as string[];
     expect(setup).toMatch(/browser-animation\/index\.(ts|js)$/);
